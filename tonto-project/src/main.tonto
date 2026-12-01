@@ -1,0 +1,221 @@
+ontology tontoproject
+
+/// SECRET, Fig. 6, p. 176. Relator representing a secret.
+relator Secret {
+    @mediation [1..*] -- [1] (const) SecretOwner
+    @mediation [1..*] -- [1..*] (const) ObjectAtRisk
+    @mediation [1..*] -- [1..*] (const) SecretHolder
+    @mediation [1..*] -- [1] (const) CollectiveOfNescients
+    @mediation [1..*] -- [1] (const) Commitment
+}
+
+/// The propositional content of a Secret.
+abstractum Secretum
+
+/// UFO-C agent category used by the SECRET model.
+category Agent of functional-complexes
+
+/// An agent who knows a Secretum, whether or not committed to keep it secret.
+/// @label Secret Holder
+roleMixin SecretHolder of functional-complexes specializes Agent
+
+/// Agent who bears a commitment to maintain nescience.
+/// @label Secret Keeper
+roleMixin SecretKeeper of functional-complexes specializes SecretHolder
+
+/// COVER role for an entity whose value is at risk; this is contingent, not a necessary role of every Holder or Nescient.
+/// @label Object at Risk
+roleMixin ObjectAtRisk of functional-complexes
+
+/// The individual or collective in whom the owner belief grounding a secret inheres.
+/// @label Secret Owner
+roleMixin SecretOwner of functional-complexes specializes ObjectAtRisk, SecretHolder
+
+/// An agent who does not believe the Secretum and is socially designated to remain nescient.
+/// @label Nescient
+roleMixin Nescient of functional-complexes specializes Agent
+
+/// The collective whose nescience is maintained.
+/// @label Collective of Nescients
+collective CollectiveOfNescients
+
+/// Nescient members of the collective. This is a plain association because
+/// ToNTo @membership requires substantial member classifiers; Nescient is a roleMixin.
+relation CollectiveOfNescients [0..*] -- includesNescient -- [2..*] Nescient
+
+/// UFO-C category for commitments.
+category Commitment of extrinsic-modes
+
+/// Distinct subtypes ensure each commitment inheres in one bearer.
+category KeeperCommitment of extrinsic-modes specializes Commitment
+category OwnerCommitment of extrinsic-modes specializes Commitment
+
+@characterization relation Commitment (const) [0..*] -- characterizesBearer -- [1] (const) Agent
+@externalDependence relation Commitment (const) [0..*] -- dependsOnHolder -- [1] (const) SecretHolder
+
+@characterization relation KeeperCommitment (const) [0..*] -- characterizesKeeperCommitment -- [1] (const) SecretKeeper
+@characterization relation OwnerCommitment (const) [0..*] -- characterizesOwnerCommitment -- [1] (const) SecretOwner
+
+/// The formal social commitment in a Secret Keeping Agreement.
+category SecretKeepingCommitment of extrinsic-modes specializes KeeperCommitment
+
+/// The complementary claim in a formal agreement, borne by the Owner.
+category SecretKeepingClaim of extrinsic-modes
+
+/// Local representation of ONTrust Social Trust; ONTrust is not imported here.
+extrinsicMode SocialTrust {
+    @characterization (const) [0..*] -- characterizes -- [1] (const) SecretOwner
+    @externalDependence (const) [0..*] -- dependsOn -- [1] (const) SecretHolder
+}
+
+/// Weak trust: Owner's trust without a formal agreement or normative obligation.
+subkind WeakTrust specializes SocialTrust
+
+/// Strong trust is a Weak Trust grounded in a formal Secret Keeping Agreement.
+subkind StrongTrust specializes WeakTrust
+
+/// Delegation relation between the Secret Owner and a Secret Holder.
+relator SecretKeepingDelegation {
+    @mediation [1..*] -- [1] (const) SecretOwner
+    @mediation [1..*] -- [1] (const) SecretHolder
+}
+
+/// Formal agreement accepted by a Holder, which makes them a Secret Keeper.
+relator SecretKeepingAgreement {
+    @mediation [1..*] -- [1] (const) SecretOwner
+    @mediation [1..*] -- [1] (const) SecretKeeper
+}
+
+/// The goal of preventing a revelation.
+/// @label Prevent Revelation Goal
+abstractum PreventRevelationGoal
+
+/// Owner's intention to maintain nescience; this mental type is explicit in §4.2.
+intrinsicMode Intention {
+    @characterization (const) [0..*] -- characterizes -- [1] (const) SecretOwner
+}
+subkind SecretKeepingIntention specializes Intention
+
+/// COVER vulnerability that may be manifested by a Revelation Disposition.
+intrinsicMode Vulnerability {
+    @characterization (const) [0..*] -- characterizes -- [1] (const) ObjectAtRisk
+}
+
+/// Vulnerability to revelation borne by an ObjectAtRisk; its bearer may also be a SecretHolder or Nescient.
+/// @label Revelation Disposition
+subkind RevelationDisposition specializes Vulnerability
+
+/// UFO-C belief mode.
+intrinsicMode Belief {
+    @characterization (const) [0..*] -- characterizes -- [1] (const) Agent
+}
+
+/// A goal-grounded belief that disclosure risks something of value.
+/// @label Consequential Belief
+subkind ConsequentialBelief specializes Belief
+
+/// The Keeper's optional belief that a Trustee will behave as if committed.
+subkind KeeperConsequentialBelief specializes ConsequentialBelief {
+    @characterization (const) [0..*] -- characterizes -- [1] (const) SecretKeeper
+}
+
+/// Owner's unverified belief that a Trustee will keep the secret without formal agreement.
+subkind SecretKeepingCommitmentBelief specializes Belief {
+    @characterization (const) [0..*] -- characterizes -- [1] (const) SecretOwner
+}
+
+/// Goal to which a Consequential Belief refers and which a Loss Event may frustrate.
+abstractum Goal
+
+/// Owner's Consequential Belief grounding the Secret.
+/// @label Owner Consequential Belief
+subkind OwnerConsequentialBelief specializes ConsequentialBelief
+
+/// Owner's Consequential Belief characterizes the Secret Owner.
+@characterization relation OwnerConsequentialBelief (const) [0..*] -- characterizesSecretOwner -- [1] (const) SecretOwner
+
+/// Required link: each Secret has the Owner belief that grounds its existence.
+/// The 1:1 multiplicity encodes the paper's single-Owner, necessary-belief assumption.
+relation Secret [1] -- hasOwnerConsequentialBelief -- [1] (const) OwnerConsequentialBelief
+
+/// Optional belief held by a Keeper about a goal they wish to protect.
+relation Secret [1] -- hasKeeperConsequentialBelief -- [0..*] KeeperConsequentialBelief
+
+/// The belief component of weak trust.
+relation WeakTrust [1] -- hasCommitmentBelief -- [1] (const) SecretKeepingCommitmentBelief
+
+/// Weak trust grounds a delegation from Owner to Holder.
+relation WeakTrust [1] -- groundsDelegation -- [1] SecretKeepingDelegation
+
+/// The weak-trust case depends on the Owner's intention to maintain the secret.
+relation Secret [1] -- hasOwnerIntention -- [1] (const) SecretKeepingIntention
+relation SecretKeepingIntention (const) [0..*] -- aimsAtPreventRevelation -- [1] (const) PreventRevelationGoal
+
+/// Strong trust is grounded by formal agreement.
+relation StrongTrust [1] -- groundedByAgreement -- [1] SecretKeepingAgreement
+
+/// The formal agreement is constituted by a Keeper commitment and an Owner claim.
+/// These ordinary associations preserve the article's constitutive assertion;
+/// ToNTo componenthood does not apply across relator and mode natures.
+@externalDependence relation SecretKeepingCommitment (const) [0..*] -- dependsOnOwner -- [1] (const) SecretOwner
+@characterization relation SecretKeepingClaim (const) [0..*] -- characterizesClaimOwner -- [1] (const) SecretOwner
+@externalDependence relation SecretKeepingClaim (const) [0..*] -- dependsOnKeeper -- [1] (const) SecretKeeper
+relation SecretKeepingAgreement [1] -- hasSecretKeepingCommitment -- [1] (const) SecretKeepingCommitment
+relation SecretKeepingAgreement [1] -- hasSecretKeepingClaim -- [1] (const) SecretKeepingClaim
+
+/// Both normative moments refer to the Prevent Revelation Goal.
+relation SecretKeepingCommitment (const) [0..*] -- refersToPreventRevelationGoal -- [1] (const) PreventRevelationGoal
+relation SecretKeepingClaim (const) [0..*] -- refersToPreventRevelationGoalClaim -- [1] (const) PreventRevelationGoal
+
+/// A disclosure-conducive situation that may activate a Revelation Disposition.
+/// @label Revelation Trigger
+situation RevelationTrigger
+
+/// COVER event type.
+/// @label Threat Event
+event ThreatEvent
+
+/// Revelation event, shown as a specialization of COVER Threat Event.
+subkind Revelation specializes ThreatEvent
+
+/// COVER event caused by Revelation and capable of frustrating a Goal.
+/// @label Loss Event
+event LossEvent
+
+/// A Secret has a propositional content (Secretum).
+relation Secret (const) [1] -- hasPropositionalContent -- [1] (const) Secretum
+
+/// Each shared Secret may have several distinct commitments, one per Keeper/Owner commitment.
+/// ToNTo cannot express componenthood across these natures; this plain association
+/// preserves the article's constitutive assertion. The multiplicity records the shared-secret structure.
+relation Secret [1] -- hasConstitutiveCommitment -- [1..*] Commitment
+
+/// A Consequential Belief refers to a Goal.
+relation ConsequentialBelief (const) [0..*] -- refersTo -- [1] (const) Goal
+
+/// Revelation Disposition threatens the relevant Goal.
+relation RevelationDisposition (const) [0..*] -- threatens -- [0..*] Goal
+
+/// The Keeper's formal commitment acts as an antidote by suppressing their Revelation Disposition.
+relation SecretKeepingCommitment [0..*] -- suppresses -- [1..*] RevelationDisposition
+
+/// Revelation Trigger triggers Revelation Disposition.
+relation RevelationTrigger [0..*] -- triggers -- [0..*] (const) RevelationDisposition
+
+/// Revelation Disposition manifests as Revelation.
+@manifestation relation RevelationDisposition (const) [0..*] -- manifestsAs -- [0..*] Revelation
+
+/// A Revelation may result in zero or more SecretHolders; each SecretHolder
+/// originates in at least one Revelation.
+relation Revelation (const) [1..*] -- resultsIn -- [0..*] (const) SecretHolder
+
+/// A Revelation terminates a Secret only when the Nescient collective as a whole is dissolved.
+/// This condition is explicit in the article but cannot be expressed as a conditional relation in ToNTo.
+relation Revelation [0..*] -- terminates -- [0..*] (const) Secret
+
+/// Revelation causes a Loss Event.
+relation Revelation (const) [0..*] -- causes -- [0..*] (const) LossEvent
+
+/// Loss Event frustrates a Goal.
+relation LossEvent (const) [0..*] -- frustrates -- [0..*] (const) Goal
+
