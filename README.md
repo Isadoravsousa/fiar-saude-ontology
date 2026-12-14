@@ -3,4 +3,5 @@ SECRET ontology and FIAR-Saúde privacy modeling
 
 ## Diagramas
 
-- [Simulação visual do diagnóstico confidencial](/docs/caso-diagnostico-visual.md)
+- [Validação de casos reais de saúde como instâncias](/docs/validacao-casos-saude.md)
+- [Apresentação dinâmica do caso como instâncias](/docs/caso-diagnostico-dinamico.html)

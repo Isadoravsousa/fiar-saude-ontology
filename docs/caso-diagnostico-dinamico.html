@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diagnóstico como instância de privacidade</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #64748b;
+      --line: #94a3b8;
+      --primary: #4f46e5;
+      --panel: #ffffff;
+      --patient: #dbeafe;
+      --holder: #dcfce7;
+      --secretum: #fce7f3;
+      --secret: #fee2e2;
+      --nescient: #e5e7eb;
+      --record: #fef3c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: #f8fafc;
+    }
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 24px auto;
+    }
+    h1 { margin: 0 0 6px; }
+    .subtitle { color: var(--muted); margin: 0 0 18px; }
+    .story {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 18px;
+    }
+    .narrative, .diagram {
+      background: var(--panel);
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+    .narrative { padding: 24px; min-height: 560px; }
+    .step-number {
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    #storyText { min-height: 130px; font-size: 1.22rem; line-height: 1.55; }
+    .ontology-link {
+      min-height: 105px;
+      margin-top: 18px;
+      padding: 14px;
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      background: #eef2ff;
+      color: #3730a3;
+    }
+    .controls { display: flex; gap: 8px; margin-top: 22px; }
+    button {
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 14px;
+      background: #e2e8f0;
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.primary { background: var(--primary); color: #fff; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .progress {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 18px;
+    }
+    .progress span { height: 5px; border-radius: 999px; background: #e2e8f0; }
+    .progress span.active { background: #6366f1; }
+    .diagram {
+      position: relative;
+      min-height: 560px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 18%, #eff6ff 0, transparent 23%),
+        radial-gradient(circle at 82% 72%, #faf5ff 0, transparent 25%),
+        #fff;
+    }
+    svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .edge {
+      fill: none;
+      stroke: var(--line);
+      stroke-width: 2;
+      opacity: 0;
+      transition: opacity 0.35s ease, stroke 0.35s ease;
+      marker-end: url(#arrow);
+    }
+    .edge.active { opacity: 1; stroke: var(--primary); }
+    .edge-label {
+      fill: #475569;
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .edge-label.active { opacity: 1; }
+    .node {
+      position: absolute;
+      width: 154px;
+      min-height: 72px;
+      padding: 12px;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      background: #fff;
+      text-align: center;
+      opacity: 0.12;
+      transform: scale(0.96);
+      transition: opacity 0.35s ease, transform 0.35s ease, border-color 0.35s ease;
+      z-index: 2;
+    }
+    .node.active {
+      opacity: 1;
+      transform: scale(1);
+      border-color: var(--primary);
+      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.12);
+    }
+    .node strong { display: block; }
+    .node small { display: block; margin-top: 4px; color: var(--muted); }
+    .patient { background: var(--patient); }
+    .holder { background: var(--holder); }
+    .secretum { background: var(--secretum); }
+    .secret { background: var(--secret); border-radius: 28px; }
+    .nescient { background: var(--nescient); }
+    .record { background: var(--record); }
+    #n-patient { left: 3%; top: 24%; }
+    #n-doctor { left: 3%; top: 56%; }
+    #n-hospital { left: 21%; top: 8%; }
+    #n-diagnosis { right: 3%; top: 20%; }
+    #n-record { right: 3%; bottom: 8%; }
+    #n-admin { left: 3%; bottom: 3%; }
+    #n-secret { left: 40%; top: 38%; width: 170px; }
+    #n-owner { left: 39%; top: 8%; }
+    #n-intention { left: 39%; bottom: 5%; }
+    #n-nescient { left: 21%; bottom: 24%; }
+    #n-authorization { right: 22%; top: 56%; }
+    @media (max-width: 820px) {
+      .story { grid-template-columns: 1fr; }
+      .narrative { min-height: auto; }
+      .diagram { min-height: 500px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Uma história ontológica dinâmica</h1>
+    <p class="subtitle">O caso clínico é instanciado sobre a ontologia genérica de privacidade.</p>
+    <div class="story">
+      <section class="narrative" aria-live="polite">
+        <div class="step-number" id="stepNumber"></div>
+        <p id="storyText"></p>
+        <div class="ontology-link" id="ontologyLink"></div>
+        <div class="controls">
+          <button id="prev">Anterior</button>
+          <button id="next" class="primary">Próximo</button>
+          <button id="play">Reproduzir</button>
+        </div>
+        <div class="progress" id="progress"></div>
+      </section>
+
+      <section class="diagram" aria-label="Diagrama animado da instanciação">
+        <svg viewBox="0 0 760 560" preserveAspectRatio="none">
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 z" fill="#94a3b8"></path>
+            </marker>
+          </defs>
+          <path id="e-care" class="edge" d="M160,210 C220,160 280,140 330,120"></path>
+          <text id="l-care" class="edge-label" x="220" y="145">atendimento</text>
+          <path id="e-content" class="edge" d="M520,250 C570,220 610,180 610,150"></path>
+          <text id="l-content" class="edge-label" x="540" y="205">hasPropositionalContent</text>
+          <path id="e-owner" class="edge" d="M170,180 C250,100 330,80 390,80"></path>
+          <text id="l-owner" class="edge-label" x="238" y="112">SecretOwner</text>
+          <path id="e-holder" class="edge" d="M170,370 C260,330 340,290 390,290"></path>
+          <text id="l-holder" class="edge-label" x="250" y="330">SecretHolder</text>
+          <path id="e-nescient" class="edge" d="M145,520 C230,470 340,350 410,300"></path>
+          <text id="l-nescient" class="edge-label" x="220" y="470">Nescient</text>
+          <path id="e-record" class="edge" d="M530,100 C630,120 650,300 650,430"></path>
+          <text id="l-record" class="edge-label" x="600" y="310">documentedIn</text>
+          <path id="e-intention" class="edge" d="M390,500 C290,470 220,350 155,240"></path>
+          <text id="l-intention" class="edge-label" x="225" y="390">maintains confidentiality</text>
+          <path id="e-authorization" class="edge" d="M490,340 C555,350 590,350 590,350"></path>
+          <text id="l-authorization" class="edge-label" x="510" y="370">SecretAccessAuthorization</text>
+        </svg>
+
+        <div class="node patient" id="n-patient"><strong>João</strong><small>instância de Agent</small></div>
+        <div class="node holder" id="n-doctor"><strong>Dra. Ana</strong><small>SecretHolder</small></div>
+        <div class="node record" id="n-hospital"><strong>Hospital</strong><small>contexto da instância</small></div>
+        <div class="node secretum" id="n-diagnosis"><strong>Diagnóstico_João</strong><small>instância de Secretum</small></div>
+        <div class="node record" id="n-record"><strong>Registro clínico</strong><small>suporte da informação</small></div>
+        <div class="node nescient" id="n-admin"><strong>Equipe administrativa</strong><small>Nescient</small></div>
+        <div class="node secret" id="n-secret"><strong>Secret_João_Diagnóstico</strong><small>instância de Secret</small></div>
+        <div class="node secretum" id="n-owner"><strong>Secretum</strong><small>tipo do conteúdo</small></div>
+        <div class="node" id="n-intention"><strong>Intenção de confidencialidade</strong><small>SecretKeepingIntention</small></div>
+        <div class="node nescient" id="n-nescient"><strong>Coletivo nesciênte</strong><small>CollectiveOfNescients</small></div>
+        <div class="node" id="n-authorization"><strong>Autorização</strong><small>SecretAccessAuthorization</small></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const steps = [
+      {
+        text: "Um paciente recebe um diagnóstico em um hospital. O diagnóstico ainda não é uma classe da ontologia.",
+        ontology: "Neste caso, <strong>Diagnóstico_João</strong> é uma instância do tipo genérico <strong>Secretum</strong>.",
+        nodes: ["n-patient", "n-doctor", "n-hospital", "n-diagnosis", "n-owner"],
+        edges: ["e-care", "e-content"]
+      },
+      {
+        text: "João conhece o diagnóstico e deseja que o conteúdo não seja divulgado.",
+        ontology: "João desempenha <strong>SecretOwner</strong> e <strong>SecretHolder</strong>. A decisão gera uma instância de <strong>SecretKeepingIntention</strong>.",
+        nodes: ["n-patient", "n-diagnosis", "n-secret", "n-owner", "n-intention"],
+        edges: ["e-owner", "e-content", "e-intention"]
+      },
+      {
+        text: "A médica responsável conhece o diagnóstico e ajuda a mantê-lo protegido.",
+        ontology: "Dra. Ana desempenha <strong>SecretHolder</strong> dentro da situação criada pelo relator <strong>Secret_João_Diagnóstico</strong>.",
+        nodes: ["n-patient", "n-doctor", "n-diagnosis", "n-secret", "n-owner"],
+        edges: ["e-holder", "e-content"]
+      },
+      {
+        text: "O relator Secret reúne o proprietário, os conhecedores, o coletivo nesciênte e o conteúdo confidencial.",
+        ontology: "<strong>Secret_João_Diagnóstico</strong> é uma instância de <strong>Secret</strong>, mediando pessoas e modos de manutenção da nesciência.",
+        nodes: ["n-patient", "n-doctor", "n-diagnosis", "n-secret", "n-owner", "n-nescient"],
+        edges: ["e-owner", "e-holder", "e-nescient", "e-content"]
+      },
+      {
+        text: "O hospital mantém o registro clínico que documenta o diagnóstico.",
+        ontology: "O prontuário é contexto ou suporte da situação. Ele não altera o tipo ontológico do diagnóstico.",
+        nodes: ["n-hospital", "n-record", "n-diagnosis", "n-secret"],
+        edges: ["e-record", "e-content"]
+      },
+      {
+        text: "Profissionais administrativos não participam do atendimento e não devem conhecer o diagnóstico.",
+        ontology: "Eles desempenham <strong>Nescient</strong>. Essa propriedade não é criada como uma classe clínica.",
+        nodes: ["n-admin", "n-nescient", "n-diagnosis", "n-secret"],
+        edges: ["e-nescient"]
+      },
+      {
+        text: "Uma pessoa autorizada pode receber acesso sem se tornar automaticamente conhecedora.",
+        ontology: "O acesso é criado por uma instância de <strong>SecretAccessAuthorization</strong>, com requisitos e política definidos.",
+        nodes: ["n-patient", "n-doctor", "n-diagnosis", "n-secret", "n-authorization"],
+        edges: ["e-holder", "e-content", "e-authorization"]
+      }
+    ];
+
+    let current = 0;
+    let timer = null;
+    const stepNumber = document.getElementById("stepNumber");
+    const storyText = document.getElementById("storyText");
+    const ontologyLink = document.getElementById("ontologyLink");
+    const progress = document.getElementById("progress");
+    const prev = document.getElementById("prev");
+    const next = document.getElementById("next");
+    const play = document.getElementById("play");
+
+    steps.forEach((_, index) => {
+      const segment = document.createElement("span");
+      if (index === 0) segment.classList.add("active");
+      progress.appendChild(segment);
+    });
+
+    function render() {
+      const step = steps[current];
+      stepNumber.textContent = `Etapa ${current + 1} de ${steps.length}`;
+      storyText.textContent = step.text;
+      ontologyLink.innerHTML = step.ontology;
+      document.querySelectorAll(".node").forEach(node =>
+        node.classList.toggle("active", step.nodes.includes(node.id))
+      );
+      document.querySelectorAll(".edge, .edge-label").forEach(edge =>
+        edge.classList.remove("active")
+      );
+      step.edges.forEach(id => {
+        document.getElementById(id)?.classList.add("active");
+        document.getElementById(id.replace("e-", "l-"))?.classList.add("active");
+      });
+      [...progress.children].forEach((segment, index) =>
+        segment.classList.toggle("active", index <= current)
+      );
+      prev.disabled = current === 0;
+      next.disabled = current === steps.length - 1;
+    }
+
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+      play.textContent = "Reproduzir";
+    }
+
+    prev.addEventListener("click", () => {
+      if (timer) stop();
+      if (current > 0) current -= 1;
+      render();
+    });
+    next.addEventListener("click", () => {
+      if (timer) stop();
+      if (current < steps.length - 1) current += 1;
+      render();
+    });
+    play.addEventListener("click", () => {
+      if (timer) {
+        stop();
+        return;
+      }
+      current = 0;
+      render();
+      play.textContent = "Parar";
+      timer = setInterval(() => {
+        if (current < steps.length - 1) {
+          current += 1;
+          render();
+        } else {
+          stop();
+        }
+      }, 2400);
+    });
+
+    render();
+  </script>
+</body>
+</html>
