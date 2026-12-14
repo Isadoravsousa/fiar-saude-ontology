@@ -8,331 +8,400 @@
     :root {
       --ink: #172033;
       --muted: #64748b;
-      --line: #94a3b8;
+      --line: #cbd5e1;
       --primary: #4f46e5;
       --panel: #ffffff;
-      --patient: #dbeafe;
-      --holder: #dcfce7;
-      --secretum: #fce7f3;
-      --secret: #fee2e2;
+      --agent: #dbeafe;
+      --role: #dcfce7;
+      --content: #fce7f3;
+      --relator: #fee2e2;
       --nescient: #e5e7eb;
-      --record: #fef3c7;
+      --event: #ede9fe;
+      --goal: #fef3c7;
+      --policy: #cffafe;
+      --evidence: #ffedd5;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: var(--ink);
-      background: #f8fafc;
-    }
-    main {
-      width: min(1180px, calc(100% - 32px));
-      margin: 24px auto;
-    }
-    h1 { margin: 0 0 6px; }
-    .subtitle { color: var(--muted); margin: 0 0 18px; }
-    .story {
-      display: grid;
-      grid-template-columns: 320px 1fr;
-      gap: 18px;
-    }
-    .narrative, .diagram {
-      background: var(--panel);
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
-    }
-    .narrative { padding: 24px; min-height: 560px; }
-    .step-number {
-      color: var(--primary);
-      font-size: 0.82rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-    #storyText { min-height: 130px; font-size: 1.22rem; line-height: 1.55; }
-    .ontology-link {
-      min-height: 105px;
-      margin-top: 18px;
-      padding: 14px;
-      border-left: 4px solid var(--primary);
-      border-radius: 8px;
-      background: #eef2ff;
-      color: #3730a3;
-    }
-    .controls { display: flex; gap: 8px; margin-top: 22px; }
-    button {
-      border: 0;
-      border-radius: 9px;
-      padding: 10px 14px;
-      background: #e2e8f0;
-      color: var(--ink);
-      font-weight: 700;
-      cursor: pointer;
-    }
-    button.primary { background: var(--primary); color: #fff; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .progress {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      margin-top: 18px;
-    }
-    .progress span { height: 5px; border-radius: 999px; background: #e2e8f0; }
-    .progress span.active { background: #6366f1; }
-    .diagram {
-      position: relative;
-      min-height: 560px;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 18% 18%, #eff6ff 0, transparent 23%),
-        radial-gradient(circle at 82% 72%, #faf5ff 0, transparent 25%),
-        #fff;
-    }
-    svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-    .edge {
-      fill: none;
-      stroke: var(--line);
-      stroke-width: 2;
-      opacity: 0;
-      transition: opacity 0.35s ease, stroke 0.35s ease;
-      marker-end: url(#arrow);
-    }
+    body { margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #f8fafc; }
+    main { width: min(1240px, calc(100% - 32px)); margin: 16px auto 24px; }
+    header { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+    h1 { margin: 0 0 4px; font-size: 1.6rem; }
+    .subtitle { margin: 0; color: var(--muted); }
+    .top-actions { display: flex; gap: 8px; }
+    button { border: 1px solid #cbd5e1; border-radius: 9px; padding: 9px 12px; background: #fff; color: var(--ink); font-weight: 750; cursor: pointer; }
+    button:hover { border-color: #818cf8; }
+    button.primary { border-color: var(--primary); background: var(--primary); color: #fff; }
+    button:disabled { opacity: .42; cursor: not-allowed; }
+    .modes { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; }
+    .mode { white-space: nowrap; }
+    .mode.active { border-color: var(--primary); background: #eef2ff; color: #3730a3; }
+    .progress-head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 12px; margin-bottom: 8px; }
+    .progress-head strong { color: #3730a3; }
+    .progress { height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .progress-fill { height: 100%; width: 5.882%; border-radius: inherit; background: linear-gradient(90deg, #6366f1, #22c55e); transition: width .35s ease; }
+    .story { display: grid; grid-template-columns: 330px 1fr 260px; gap: 12px; min-height: 570px; }
+    .narrative, .canvas, .inspector { background: var(--panel); border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 10px 28px rgba(15,23,42,.06); }
+    .narrative { padding: 18px; display: flex; flex-direction: column; }
+    .act { color: var(--primary); font-size: .72rem; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+    #storyTitle { margin: 8px 0 6px; font-size: 1.18rem; }
+    #storyText { margin: 0; line-height: 1.55; }
+    .ontology-note { margin-top: 14px; padding: 12px; border-left: 4px solid var(--primary); border-radius: 8px; background: #eef2ff; color: #3730a3; font-size: .88rem; line-height: 1.45; }
+    .gap { margin-top: 10px; padding: 10px; border: 1px dashed #d97706; border-radius: 8px; background: #fffbeb; color: #92400e; font-size: .82rem; }
+    .nav { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 16px; }
+    .nav button:last-child { grid-column: 1 / -1; }
+    .canvas { position: relative; overflow: hidden; background: radial-gradient(circle at 20% 20%, #eff6ff 0, transparent 24%), radial-gradient(circle at 82% 76%, #faf5ff 0, transparent 25%), #fff; }
+    #graphSvg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .edge { fill: none; stroke: #94a3b8; stroke-width: 2; marker-end: url(#arrow); opacity: 0; transition: opacity .35s, stroke .35s; }
     .edge.active { opacity: 1; stroke: var(--primary); }
-    .edge-label {
-      fill: #475569;
-      font-size: 12px;
-      opacity: 0;
-      transition: opacity 0.35s ease;
-    }
+    .edge-label { fill: #475569; font-size: 10.5px; opacity: 0; }
     .edge-label.active { opacity: 1; }
-    .node {
-      position: absolute;
-      width: 154px;
-      min-height: 72px;
-      padding: 12px;
-      border: 2px solid #cbd5e1;
-      border-radius: 12px;
-      background: #fff;
-      text-align: center;
-      opacity: 0.12;
-      transform: scale(0.96);
-      transition: opacity 0.35s ease, transform 0.35s ease, border-color 0.35s ease;
-      z-index: 2;
-    }
-    .node.active {
-      opacity: 1;
-      transform: scale(1);
-      border-color: var(--primary);
-      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.12);
-    }
-    .node strong { display: block; }
-    .node small { display: block; margin-top: 4px; color: var(--muted); }
-    .patient { background: var(--patient); }
-    .holder { background: var(--holder); }
-    .secretum { background: var(--secretum); }
-    .secret { background: var(--secret); border-radius: 28px; }
-    .nescient { background: var(--nescient); }
-    .record { background: var(--record); }
-    #n-patient { left: 3%; top: 24%; }
-    #n-doctor { left: 3%; top: 56%; }
-    #n-hospital { left: 21%; top: 8%; }
-    #n-diagnosis { right: 3%; top: 20%; }
-    #n-record { right: 3%; bottom: 8%; }
-    #n-admin { left: 3%; bottom: 3%; }
-    #n-secret { left: 40%; top: 38%; width: 170px; }
-    #n-owner { left: 39%; top: 8%; }
-    #n-intention { left: 39%; bottom: 5%; }
-    #n-nescient { left: 21%; bottom: 24%; }
-    #n-authorization { right: 22%; top: 56%; }
-    @media (max-width: 820px) {
-      .story { grid-template-columns: 1fr; }
-      .narrative { min-height: auto; }
-      .diagram { min-height: 500px; }
-    }
+    .node { position: absolute; width: 128px; min-height: 58px; padding: 8px; border: 2px solid #cbd5e1; border-radius: 11px; background: #fff; text-align: center; opacity: 0; transform: scale(.94); transition: opacity .35s, transform .35s, box-shadow .35s; cursor: pointer; z-index: 3; }
+    .node.visible { opacity: 1; transform: scale(1); }
+    .node.new { border-color: #22c55e; box-shadow: 0 0 0 5px rgba(34,197,94,.12), 0 12px 24px rgba(15,23,42,.12); }
+    .node.selected { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(79,70,229,.12); }
+    .node strong { display: block; font-size: .78rem; line-height: 1.12; }
+    .node small { display: block; margin-top: 4px; color: var(--muted); font-size: .68rem; }
+    .node.agent { background: var(--agent); }
+    .node.role { background: var(--role); }
+    .node.content { background: var(--content); }
+    .node.relator { background: var(--relator); border-radius: 26px; }
+    .node.nescient { background: var(--nescient); }
+    .node.event { background: var(--event); }
+    .node.goal { background: var(--goal); }
+    .node.policy { background: var(--policy); }
+    .node.evidence { background: var(--evidence); }
+    .inspector { padding: 14px; overflow: auto; }
+    .inspector h3 { margin: 0 0 10px; }
+    .inspector-empty { color: var(--muted); font-size: .86rem; }
+    .inspector dl { margin: 0; }
+    .inspector dt { margin-top: 10px; color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; }
+    .inspector dd { margin: 3px 0 0; font-size: .86rem; line-height: 1.38; }
+    .panel-view { position: absolute; inset: 0; z-index: 5; padding: 20px; background: #fff; overflow: auto; display: none; }
+    .panel-view.active { display: block; }
+    .panel-view h2 { margin-top: 0; }
+    .ontology-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .concept-card { border: 1px solid #dbe3ef; border-radius: 10px; padding: 10px; background: #f8fafc; font-size: .84rem; }
+    .concept-card strong { color: #3730a3; }
+    .rule { margin: 8px 0; padding: 10px 12px; border-radius: 9px; background: #f1f5f9; border-left: 4px solid #64748b; }
+    .rule.pass { border-color: #16a34a; background: #f0fdf4; }
+    .rule.fail { border-color: #dc2626; background: #fef2f2; }
+    .rule.unknown { border-color: #d97706; background: #fffbeb; }
+    .overview { position: fixed; inset: 0; z-index: 20; background: rgba(15,23,42,.45); display: none; align-items: center; justify-content: center; padding: 24px; }
+    .overview.open { display: flex; }
+    .overview-card { width: min(1060px, 100%); max-height: 90vh; overflow: auto; background: #fff; border-radius: 16px; padding: 22px; box-shadow: 0 24px 60px rgba(15,23,42,.25); }
+    .overview-card h2 { margin-top: 0; }
+    .overview-table { width: 100%; border-collapse: collapse; font-size: .78rem; }
+    .overview-table th, .overview-table td { border: 1px solid #dbe3ef; padding: 7px; text-align: left; vertical-align: top; }
+    .overview-table th { background: #eef2ff; color: #3730a3; }
+    .close-row { display: flex; justify-content: end; }
+    @media (max-width: 1050px) { .story { grid-template-columns: 290px 1fr; } .inspector { grid-column: 1 / -1; min-height: 150px; } }
+    @media (max-width: 760px) { main { width: calc(100% - 18px); } header { align-items: start; } .subtitle { display: none; } .story { grid-template-columns: 1fr; } .canvas { min-height: 520px; } .inspector { grid-column: auto; } .ontology-grid { grid-template-columns: 1fr 1fr; } }
   </style>
 </head>
 <body>
   <main>
-    <h1>Uma história ontológica dinâmica</h1>
-    <p class="subtitle">O caso clínico é instanciado sobre a ontologia genérica de privacidade.</p>
+    <header>
+      <div>
+        <h1>João: de uma informação à conformidade da pesquisa</h1>
+        <p class="subtitle">Uma única história progressiva instanciada na ontologia SECRET.</p>
+      </div>
+      <div class="top-actions">
+        <button id="overviewBtn">Visão geral</button>
+        <button id="restartBtn">Início</button>
+      </div>
+    </header>
+    <nav class="modes" aria-label="Modos de visualização">
+      <button class="mode active" data-mode="story">Story View</button>
+      <button class="mode" data-mode="instance">Instance View</button>
+      <button class="mode" data-mode="ontology">Ontology View</button>
+      <button class="mode" data-mode="compliance">Compliance View</button>
+    </nav>
+    <div class="progress-head">
+      <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+      <strong id="progressText">1 / 17</strong>
+    </div>
     <div class="story">
       <section class="narrative" aria-live="polite">
-        <div class="step-number" id="stepNumber"></div>
+        <div class="act" id="actText"></div>
+        <h2 id="storyTitle"></h2>
         <p id="storyText"></p>
-        <div class="ontology-link" id="ontologyLink"></div>
-        <div class="controls">
-          <button id="prev">Anterior</button>
-          <button id="next" class="primary">Próximo</button>
-          <button id="play">Reproduzir</button>
+        <div class="ontology-note" id="ontologyNote"></div>
+        <div class="gap" id="gapText" hidden></div>
+        <div class="nav">
+          <button id="prevBtn">Anterior</button>
+          <button id="nextBtn" class="primary">Próximo</button>
+          <button id="playBtn">Reproduzir</button>
         </div>
-        <div class="progress" id="progress"></div>
       </section>
-
-      <section class="diagram" aria-label="Diagrama animado da instanciação">
-        <svg viewBox="0 0 760 560" preserveAspectRatio="none">
-          <defs>
-            <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-              <path d="M0,0 L8,4 L0,8 z" fill="#94a3b8"></path>
-            </marker>
-          </defs>
-          <path id="e-care" class="edge" d="M160,210 C220,160 280,140 330,120"></path>
-          <text id="l-care" class="edge-label" x="220" y="145">atendimento</text>
-          <path id="e-content" class="edge" d="M520,250 C570,220 610,180 610,150"></path>
-          <text id="l-content" class="edge-label" x="540" y="205">hasPropositionalContent</text>
-          <path id="e-owner" class="edge" d="M170,180 C250,100 330,80 390,80"></path>
-          <text id="l-owner" class="edge-label" x="238" y="112">SecretOwner</text>
-          <path id="e-holder" class="edge" d="M170,370 C260,330 340,290 390,290"></path>
-          <text id="l-holder" class="edge-label" x="250" y="330">SecretHolder</text>
-          <path id="e-nescient" class="edge" d="M145,520 C230,470 340,350 410,300"></path>
-          <text id="l-nescient" class="edge-label" x="220" y="470">Nescient</text>
-          <path id="e-record" class="edge" d="M530,100 C630,120 650,300 650,430"></path>
-          <text id="l-record" class="edge-label" x="600" y="310">documentedIn</text>
-          <path id="e-intention" class="edge" d="M390,500 C290,470 220,350 155,240"></path>
-          <text id="l-intention" class="edge-label" x="225" y="390">maintains confidentiality</text>
-          <path id="e-authorization" class="edge" d="M490,340 C555,350 590,350 590,350"></path>
-          <text id="l-authorization" class="edge-label" x="510" y="370">SecretAccessAuthorization</text>
+      <section class="canvas" id="canvas" aria-label="Diagrama ontológico progressivo">
+        <svg id="graphSvg" viewBox="0 0 650 570" preserveAspectRatio="none">
+          <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#94a3b8"></path></marker></defs>
+          <g id="edges"></g>
         </svg>
-
-        <div class="node patient" id="n-patient"><strong>João</strong><small>instância de Agent</small></div>
-        <div class="node holder" id="n-doctor"><strong>Dra. Ana</strong><small>SecretHolder</small></div>
-        <div class="node record" id="n-hospital"><strong>Hospital</strong><small>contexto da instância</small></div>
-        <div class="node secretum" id="n-diagnosis"><strong>Diagnóstico_João</strong><small>instância de Secretum</small></div>
-        <div class="node record" id="n-record"><strong>Registro clínico</strong><small>suporte da informação</small></div>
-        <div class="node nescient" id="n-admin"><strong>Equipe administrativa</strong><small>Nescient</small></div>
-        <div class="node secret" id="n-secret"><strong>Secret_João_Diagnóstico</strong><small>instância de Secret</small></div>
-        <div class="node secretum" id="n-owner"><strong>Secretum</strong><small>tipo do conteúdo</small></div>
-        <div class="node" id="n-intention"><strong>Intenção de confidencialidade</strong><small>SecretKeepingIntention</small></div>
-        <div class="node nescient" id="n-nescient"><strong>Coletivo nesciênte</strong><small>CollectiveOfNescients</small></div>
-        <div class="node" id="n-authorization"><strong>Autorização</strong><small>SecretAccessAuthorization</small></div>
+        <div id="nodes"></div>
+        <div class="panel-view" id="ontologyView"></div>
+        <div class="panel-view" id="complianceView"></div>
       </section>
+      <aside class="inspector" id="inspector">
+        <h3>Ontology Inspector</h3>
+        <div class="inspector-empty">Selecione um token para ver sua instância, conceito, relações e cardinalidades.</div>
+      </aside>
     </div>
   </main>
 
+  <div class="overview" id="overview" role="dialog" aria-modal="true" aria-label="Visão geral da história">
+    <div class="overview-card">
+      <h2>Visão geral: 5 atos, 17 etapas</h2>
+      <p>Resumo da instanciação ontológica. Os conceitos abaixo são definidos em <code>tonto-project/src/main.tonto</code>; os demais campos são instâncias ou lacunas didáticas.</p>
+      <table class="overview-table">
+        <thead><tr><th>Etapa</th><th>Novas instâncias</th><th>Conceitos utilizados</th><th>Relações utilizadas</th></tr></thead>
+        <tbody id="overviewRows"></tbody>
+      </table>
+      <div class="gap">Inconsistências tratadas: “prontuário”, canal, tempo, finalidade, revogação, consentimento específico, auditoria efetiva e verificação técnica não têm classes ou relações específicas na ontologia atual e aparecem apenas como lacunas documentais.</div>
+      <div class="close-row"><button class="primary" id="closeOverview">Fechar</button></div>
+    </div>
+  </div>
+
   <script>
+    const instances = [
+      ["Joao","João","Agent","agent",[50,190]],
+      ["Diagnostico_Joao","Diagnostico_Joao","Secretum","content",[488,80]],
+      ["Secret_Joao_Diagnostico","Secret_Joao_Diagnostico","Secret","relator",[278,190]],
+      ["Holder_Joao","João como Holder","SecretHolder","role",[100,75]],
+      ["Owner_Joao","João como Owner","SecretOwner","role",[210,75]],
+      ["ObjectAtRisk_Joao","João como objeto em risco","ObjectAtRisk","role",[320,75]],
+      ["Holder_Ana","Dra. Ana como Holder","SecretHolder","role",[100,310]],
+      ["Ana","Dra. Ana","Agent","agent",[38,410]],
+      ["Nescient_1","Nescient_1","Nescient","nescient",[370,410]],
+      ["Nescient_2","Nescient_2","Nescient","nescient",[500,410]],
+      ["Collective_Administrativo","Coletivo administrativo","CollectiveOfNescients","nescient",[470,310]],
+      ["Crença_Joao","Crença consequencial","OwnerConsequentialBelief","goal",[210,310]],
+      ["Intencao_Joao","Intenção de manter nesciência","SecretKeepingIntention","goal",[210,410]],
+      ["Objetivo_Prevencao","Objetivo: prevenir revelação","PreventRevelationGoal","goal",[390,310]],
+      ["Goal_Joao","Meta pessoal e profissional","Goal","goal",[390,410]],
+      ["Commitment_Ana","Compromisso de Ana","SecretKeepingCommitment","role",[100,470]],
+      ["Claim_Joao","Reivindicação de João","SecretKeepingClaim","role",[220,470]],
+      ["Agreement_Ana_Joao","Agreement Ana-João","SecretKeepingAgreement","relator",[330,470]],
+      ["Delegation_Ana_Joao","Delegação Ana-João","SecretKeepingDelegation","relator",[450,470]],
+      ["Trust_Ana_Joao","Confiança Ana-João","StrongTrust","relator",[530,470]],
+      ["Vulnerability_H1","Vulnerabilidade H1","Vulnerability","policy",[40,195]],
+      ["RevelationDisposition_1","Disposição de revelação","RevelationDisposition","event",[160,195]],
+      ["Trigger_Prontuario","Trigger de configuração","RevelationTrigger","event",[160,100]],
+      ["Revelation_1","Revelação administrativa","Revelation","event",[270,190]],
+      ["Holder_Funcionario","Funcionário como Holder","SecretHolder","role",[390,190]],
+      ["LossEvent_1","Perda de João","LossEvent","event",[500,190]],
+      ["Maria","Maria","Agent","agent",[40,255]],
+      ["Authorization_Maria","Authorization_Maria","SecretAccessAuthorization","policy",[170,255]],
+      ["Grantor_Hospital","Hospital como Grantor","AuthorizationGrantor","role",[290,255]],
+      ["Accessor_Maria","Maria como Accessor","AuthorizedSecretAccessor","role",[410,255]],
+      ["Requirement_1","Requirement_1","AuthorizationRequirement","policy",[530,255]],
+      ["Constraint_1","Constraint_1","AuthorizationConstraint","policy",[530,155]],
+      ["Policy_Pesquisa","Policy_Pesquisa","AccessControlPolicy","policy",[530,355]],
+      ["Pedro","Pedro","Agent","agent",[40,355]],
+      ["Authorization_Pedro","Authorization_Pedro","SecretAccessAuthorization","policy",[170,355]],
+      ["Accessor_Pedro","Pedro como Accessor","AuthorizedSecretAccessor","role",[410,355]],
+      ["Pesquisador_X","Pesquisador de outra instituição","Agent","agent",[40,120]],
+      ["Authorization_X","Authorization_X","SecretAccessAuthorization","policy",[170,120]],
+      ["Accessor_X","Pesquisador X como Accessor","AuthorizedSecretAccessor","role",[410,120]],
+      ["Evidence_Doc_Projeto","Evidência documental do projeto","Evidência documental","evidence",[40,520]],
+      ["Authorization_X_New","Nova Authorization_X","SecretAccessAuthorization","policy",[170,520]],
+      ["AuthorizedSecretAccessor_X_New","Novo Accessor X","AuthorizedSecretAccessor","role",[410,520]]
+    ];
+
+    const positions = {};
+    const types = {};
+    const categories = {};
+    instances.forEach(([id,label,type,category,[x,y]]) => { positions[id] = [x,y]; types[id] = type; categories[id] = category; });
+
     const steps = [
-      {
-        text: "Um paciente recebe um diagnóstico em um hospital. O diagnóstico ainda não é uma classe da ontologia.",
-        ontology: "Neste caso, <strong>Diagnóstico_João</strong> é uma instância do tipo genérico <strong>Secretum</strong>.",
-        nodes: ["n-patient", "n-doctor", "n-hospital", "n-diagnosis", "n-owner"],
-        edges: ["e-care", "e-content"]
-      },
-      {
-        text: "João conhece o diagnóstico e deseja que o conteúdo não seja divulgado.",
-        ontology: "João desempenha <strong>SecretOwner</strong> e <strong>SecretHolder</strong>. A decisão gera uma instância de <strong>SecretKeepingIntention</strong>.",
-        nodes: ["n-patient", "n-diagnosis", "n-secret", "n-owner", "n-intention"],
-        edges: ["e-owner", "e-content", "e-intention"]
-      },
-      {
-        text: "A médica responsável conhece o diagnóstico e ajuda a mantê-lo protegido.",
-        ontology: "Dra. Ana desempenha <strong>SecretHolder</strong> dentro da situação criada pelo relator <strong>Secret_João_Diagnóstico</strong>.",
-        nodes: ["n-patient", "n-doctor", "n-diagnosis", "n-secret", "n-owner"],
-        edges: ["e-holder", "e-content"]
-      },
-      {
-        text: "O relator Secret reúne o proprietário, os conhecedores, o coletivo nesciênte e o conteúdo confidencial.",
-        ontology: "<strong>Secret_João_Diagnóstico</strong> é uma instância de <strong>Secret</strong>, mediando pessoas e modos de manutenção da nesciência.",
-        nodes: ["n-patient", "n-doctor", "n-diagnosis", "n-secret", "n-owner", "n-nescient"],
-        edges: ["e-owner", "e-holder", "e-nescient", "e-content"]
-      },
-      {
-        text: "O hospital mantém o registro clínico que documenta o diagnóstico.",
-        ontology: "O prontuário é contexto ou suporte da situação. Ele não altera o tipo ontológico do diagnóstico.",
-        nodes: ["n-hospital", "n-record", "n-diagnosis", "n-secret"],
-        edges: ["e-record", "e-content"]
-      },
-      {
-        text: "Profissionais administrativos não participam do atendimento e não devem conhecer o diagnóstico.",
-        ontology: "Eles desempenham <strong>Nescient</strong>. Essa propriedade não é criada como uma classe clínica.",
-        nodes: ["n-admin", "n-nescient", "n-diagnosis", "n-secret"],
-        edges: ["e-nescient"]
-      },
-      {
-        text: "Uma pessoa autorizada pode receber acesso sem se tornar automaticamente conhecedora.",
-        ontology: "O acesso é criado por uma instância de <strong>SecretAccessAuthorization</strong>, com requisitos e política definidos.",
-        nodes: ["n-patient", "n-doctor", "n-diagnosis", "n-secret", "n-authorization"],
-        edges: ["e-holder", "e-content", "e-authorization"]
-      }
+      {act:"ATO 1 · O nascimento de um segredo",title:"Uma informação",text:"João recebe o diagnóstico de uma doença crônica no Hospital H1.",note:"Diagnostico_Joao é uma instância de Secretum. Uma proposição informacional existe, mas ainda não há situação de segredo.",gap:"O hospital é o contexto do atendimento; nem todo relacionamento clínico é formalmente definido pela ontologia.",nodes:["Joao","Diagnostico_Joao"],edges:[],table:"Joao: Agent; Diagnostico_Joao: Secretum"},
+      {act:"ATO 1 · O nascimento de um segredo",title:"Constituição do segredo",text:"João decide manter o diagnóstico confidencial.",note:"Secret_Joao_Diagnostico é uma instância de Secret e se liga ao Secretum por hasPropositionalContent.",nodes:["Joao","Diagnostico_Joao","Secret_Joao_Diagnostico"],edges:[["Secret_Joao_Diagnostico","Diagnostico_Joao","hasPropositionalContent"]],table:"Joao; Diagnostico_Joao; Secret_Joao_Diagnostico"},
+      {act:"ATO 1 · O nascimento de um segredo",title:"O proprietário do segredo",text:"João desempenha simultaneamente papéis contingentes ligados ao mesmo agente.",note:"SecretOwner especializa ObjectAtRisk e SecretHolder. Cada papel é uma instanciação diferente; não são três pessoas.",nodes:["Joao","Diagnostico_Joao","Secret_Joao_Diagnostico","Holder_Joao","Owner_Joao","ObjectAtRisk_Joao"],edges:[["Owner_Joao","Secret_Joao_Diagnostico","SecretOwner"],["ObjectAtRisk_Joao","Secret_Joao_Diagnostico","ObjectAtRisk"],["Holder_Joao","Secret_Joao_Diagnostico","SecretHolder"]],table:"Holder_Joao; Owner_Joao; ObjectAtRisk_Joao"},
+      {act:"ATO 1 · O nascimento de um segredo",title:"Quem conhece o segredo?",text:"Dra. Ana conhece o diagnóstico. A equipe administrativa deve permanecer sem conhecimento.",note:"Holder_Ana e Holder_Joao são instâncias de SecretHolder. Nescient_1 e Nescient_2 integram CollectiveOfNescients; a cardinalidade exige pelo menos dois nescientes no coletivo.",nodes:["Joao","Diagnostico_Joao","Secret_Joao_Diagnostico","Holder_Joao","Owner_Joao","ObjectAtRisk_Joao","Ana","Holder_Ana","Nescient_1","Nescient_2","Collective_Administrativo"],edges:[["Holder_Ana","Secret_Joao_Diagnostico","SecretHolder"],["Collective_Administrativo","Nescient_1","includesNescient"],["Collective_Administrativo","Nescient_2","includesNescient"]],table:"Ana; Holder_Ana; Holder_Joao; Collective_Administrativo; Nescient_1; Nescient_2"},
+      {act:"ATO 1 · O nascimento de um segredo",title:"Por que o segredo deve ser mantido?",text:"João acredita que a divulgação pode prejudicar sua vida pessoal e profissional.",note:"OwnerConsequentialBelief caracteriza João e se refere a Goal. SecretKeepingIntention caracteriza o SecretOwner e tem PreventRevelationGoal.",nodes:["Joao","Diagnostico_Joao","Secret_Joao_Diagnostico","Owner_Joao","Crença_Joao","Intencao_Joao","Objetivo_Prevencao","Goal_Joao"],edges:[["Crença_Joao","Owner_Joao","characterizesSecretOwner"],["Crença_Joao","Goal_Joao","refersTo"],["Intencao_Joao","Owner_Joao","characterizes"],["Intencao_Joao","Objetivo_Prevencao","aimsAtPreventRevelation"],["Secret_Joao_Diagnostico","Crença_Joao","hasOwnerConsequentialBelief"],["Secret_Joao_Diagnostico","Intencao_Joao","hasOwnerIntention"]],table:"Crença_Joao; Intencao_Joao; Objetivo_Prevencao; Goal_Joao"},
+      {act:"ATO 2 · Confiança e compromisso",title:"Ana assume o compromisso",text:"Ana formaliza com João a responsabilidade de manter o segredo.",note:"Commitment não é trust. O SecretKeepingAgreement é fundado por StrongTrust e constituído por SecretKeepingCommitment e SecretKeepingClaim.",nodes:["Joao","Diagnostico_Joao","Secret_Joao_Diagnostico","Ana","Holder_Ana","Owner_Joao","Commitment_Ana","Claim_Joao","Agreement_Ana_Joao","Delegation_Ana_Joao","Trust_Ana_Joao","Objetivo_Prevencao"],edges:[["Agreement_Ana_Joao","Commitment_Ana","hasSecretKeepingCommitment"],["Agreement_Ana_Joao","Claim_Joao","hasSecretKeepingClaim"],["Commitment_Ana","Objetivo_Prevencao","refersToPreventRevelationGoal"],["Claim_Joao","Objetivo_Prevencao","refersToPreventRevelationGoalClaim"],["Agreement_Ana_Joao","Trust_Ana_Joao","groundedByAgreement"],["Delegation_Ana_Joao","Holder_Ana","mediation"]],table:"Commitment_Ana; Claim_Joao; Agreement_Ana_Joao; Delegation_Ana_Joao; Trust_Ana_Joao"},
+      {act:"ATO 3 · Risco e revelação",title:"Uma vulnerabilidade é identificada",text:"A configuração inadequada do prontuário eletrônico cria uma vulnerabilidade no objeto em risco.",note:"Vulnerability caracteriza ObjectAtRisk. RevelationTrigger pode ativar RevelationDisposition; isso não representa por si só uma revelação.",nodes:["Joao","Diagnostico_Joao","Secret_Joao_Diagnostico","ObjectAtRisk_Joao","Vulnerability_H1","RevelationDisposition_1","Trigger_Prontuario"],edges:[["Vulnerability_H1","ObjectAtRisk_Joao","characterizes"],["RevelationDisposition_1","ObjectAtRisk_Joao","characterizes"],["Trigger_Prontuario","RevelationDisposition_1","triggers"]],table:"Vulnerability_H1; RevelationDisposition_1; Trigger_Prontuario"},
+      {act:"ATO 3 · Risco e revelação",title:"Ocorre uma revelação acidental",text:"Um funcionário administrativo visualiza indevidamente o diagnóstico.",note:"Revelation_1 manifesta a disposição e resulta em um novo SecretHolder. Não há uma regra de transição automática de Nescient para Holder; são relações distintas explicitadas pelo evento.",nodes:["Joao","Diagnostico_Joao","Secret_Joao_Diagnostico","Revelation_1","RevelationDisposition_1","Trigger_Prontuario","Holder_Funcionario","Nescient_1","Nescient_2","Collective_Administrativo"],edges:[["RevelationDisposition_1","Revelation_1","manifestsAs"],["Revelation_1","Holder_Funcionario","resultsIn"],["Trigger_Prontuario","RevelationDisposition_1","triggers"]],table:"Revelation_1; Holder_Funcionario"},
+      {act:"ATO 3 · Risco e revelação",title:"A revelação produz consequências",text:"A divulgação prejudica a vida pessoal e profissional de João.",note:"A relação formal é Revelation causes LossEvent; LossEvent frustrates Goal. RevelationDisposition também ameaça Goal, mas não substitui o evento concreto.",nodes:["Joao","Diagnostico_Joao","Secret_Joao_Diagnostico","Revelation_1","RevelationDisposition_1","LossEvent_1","Goal_Joao","Objetivo_Prevencao"],edges:[["RevelationDisposition_1","Objetivo_Prevencao","threatens"],["Revelation_1","LossEvent_1","causes"],["LossEvent_1","Goal_Joao","frustrates"]],table:"Revelation_1; LossEvent_1; Goal_Joao"},
+      {act:"ATO 4 · Autorização e controle",title:"Maria propõe uma pesquisa",text:"Maria apresenta um projeto que pretende usar dados clínicos identificáveis.",note:"Maria é Agent e possível candidata a acesso. Não assumir que ela conhece o segredo ou possui authorization.",gap:"A finalidade de uso e o dado pseudonimizado não são tipos dedicados na ontologia atual.",nodes:["Maria","Diagnostico_Joao","Secret_Joao_Diagnostico","Joao"],edges:[["Secret_Joao_Diagnostico","Diagnostico_Joao","hasPropositionalContent"]],table:"Maria"},
+      {act:"ATO 4 · Autorização e controle",title:"Maria recebe autorização",text:"O Hospital H1 concede uma autorização individual a Maria.",note:"SecretAccessAuthorization medeia AuthorizationGrantor e AuthorizedSecretAccessor. Maria pode estar autorizada sem conhecer o diagnóstico.",nodes:["Maria","Diagnostico_Joao","Secret_Joao_Diagnostico","Authorization_Maria","Grantor_Hospital","Accessor_Maria","Requirement_1"],edges:[["Authorization_Maria","Grantor_Hospital","mediation"],["Authorization_Maria","Accessor_Maria","mediation"],["Authorization_Maria","Requirement_1","meetsRequirement"],["Secret_Joao_Diagnostico","Authorization_Maria","hasAccessAuthorization"]],table:"Authorization_Maria; Grantor_Hospital; Accessor_Maria; Requirement_1"},
+      {act:"ATO 4 · Autorização e controle",title:"Autorizações, condições e mecanismos",text:"O projeto declara uso aprovado, credenciais individuais, ambiente controlado e possibilidade de auditoria.",note:"AuthorizationRequirement é condição; AuthorizationConstraint delimita o uso; AccessControlPolicy governa o controle. A ontologia avalia condições declaradas, não funcionamento efetivo.",gap:"Vigência, finalidade jurídica, revogação, auditoria temporal e funcionamento técnico não têm representações formais específicas.",nodes:["Authorization_Maria","Accessor_Maria","Requirement_1","Constraint_1","Policy_Pesquisa","Secret_Joao_Diagnostico","Evidence_Doc_Projeto"],edges:[["Authorization_Maria","Constraint_1","hasConstraint"],["Authorization_Maria","Requirement_1","meetsRequirement"],["Authorization_Maria","Policy_Pesquisa","governedBy"]],table:"Constraint_1; Policy_Pesquisa"},
+      {act:"ATO 4 · Autorização e controle",title:"Pedro também recebe autorização",text:"Pedro recebe sua própria autorização individual associada à mesma política.",note:"Maria e Pedro não compartilham uma autorização por transferência; cada authorization medeia um Grantor e um Accessor.",nodes:["Pedro","Authorization_Pedro","Accessor_Pedro","Grantor_Hospital","Policy_Pesquisa","Secret_Joao_Diagnostico","Authorization_Maria","Accessor_Maria"],edges:[["Authorization_Pedro","Grantor_Hospital","mediation"],["Authorization_Pedro","Accessor_Pedro","mediation"],["Authorization_Pedro","Policy_Pesquisa","governedBy"],["Secret_Joao_Diagnostico","Authorization_Pedro","hasAccessAuthorization"]],table:"Authorization_Pedro; Accessor_Pedro"},
+      {act:"ATO 4 · Autorização e controle",title:"Um terceiro solicita acesso",text:"O pesquisador X ainda não possui autorização; após solicitação própria, pode receber authorization distinta.",note:"A autorização de Maria não é transferível. Accessor autorizado não implica conhecimento adquirido.",nodes:["Pesquisador_X","Authorization_X","Accessor_X","Grantor_Hospital","Authorization_Maria","Policy_Pesquisa","Secret_Joao_Diagnostico"],edges:[["Authorization_X","Grantor_Hospital","mediation"],["Authorization_X","Accessor_X","mediation"],["Authorization_X","Policy_Pesquisa","governedBy"],["Secret_Joao_Diagnostico","Authorization_X","hasAccessAuthorization"]],table:"Pesquisador_X; Authorization_X; Accessor_X"},
+      {act:"ATO 5 · Avaliação do NIAR",title:"O NIAR avalia o projeto",text:"O NIAR compara o projeto e as evidências documentais com instâncias e rule patterns da ontologia.",note:"A IA verifica existência e vínculo da authorization, identidade do Accessor, requirements, constraints, policy e evidência. O resultado é sobre conformidade documental.",nodes:["Maria","Pedro","Authorization_Maria","Authorization_Pedro","Requirement_1","Constraint_1","Policy_Pesquisa","Evidence_Doc_Projeto","Secret_Joao_Diagnostico","Pesquisador_X"],edges:[["Authorization_Maria","Requirement_1","meetsRequirement"],["Authorization_Maria","Constraint_1","hasConstraint"],["Authorization_Maria","Policy_Pesquisa","governedBy"],["Authorization_Pedro","Policy_Pesquisa","governedBy"]],table:"Todas as instâncias do projeto"},
+      {act:"ATO 5 · Avaliação do NIAR",title:"O projeto é alterado",text:"O projeto inclui um novo pesquisador e amplia a finalidade do uso dos dados.",note:"A alteração exige uma nova avaliação e novas instâncias de authorization quando aplicável; não é simples edição informal da autorização anterior.",gap:"A ampliação de finalidade não possui relação ontológica dedicada; a nova policy, constraint ou requirement deve ser registrada como instância documental.",nodes:["Authorization_Maria","Authorization_Pedro","Authorization_X_New","AuthorizedSecretAccessor_X_New","Constraint_1","Policy_Pesquisa","Evidence_Doc_Projeto","Secret_Joao_Diagnostico"],edges:[["Authorization_X_New","AuthorizedSecretAccessor_X_New","mediation"],["Authorization_X_New","Policy_Pesquisa","governedBy"],["Secret_Joao_Diagnostico","Authorization_X_New","hasAccessAuthorization"]],table:"Authorization_X_New; AuthorizedSecretAccessor_X_New"},
+      {act:"ATO 5 · Avaliação do NIAR",title:"Resultado da avaliação",text:"O NIAR emite um resultado fundamentado em evidências para cada requisito.",note:"Atendido exige evidência suficiente; Não atendido exige evidência de descumprimento; Inconclusivo indica informação insuficiente. Nenhum resultado comprova controle efetivo em execução.",gap:"Os resultados expressam conformidade das condições documentadas, não o funcionamento real dos mecanismos.",nodes:["Authorization_Maria","Authorization_Pedro","Requirement_1","Constraint_1","Policy_Pesquisa","Evidence_Doc_Projeto","Authorization_X_New"],edges:[["Authorization_Maria","Evidence_Doc_Projeto","evidência"],["Authorization_Pedro","Evidence_Doc_Projeto","evidência"],["Authorization_Maria","Requirement_1","meetsRequirement"],["Authorization_Maria","Policy_Pesquisa","governedBy"]],table:"Requisitos; evidências; conclusões"}
     ];
 
     let current = 0;
     let timer = null;
-    const stepNumber = document.getElementById("stepNumber");
-    const storyText = document.getElementById("storyText");
-    const ontologyLink = document.getElementById("ontologyLink");
-    const progress = document.getElementById("progress");
-    const prev = document.getElementById("prev");
-    const next = document.getElementById("next");
-    const play = document.getElementById("play");
+    let mode = "story";
+    let selected = null;
+    let previousNodes = [];
 
-    steps.forEach((_, index) => {
-      const segment = document.createElement("span");
-      if (index === 0) segment.classList.add("active");
-      progress.appendChild(segment);
+    const nodeRoot = document.getElementById("nodes");
+    instances.forEach(([id,label,type,category]) => {
+      const el = document.createElement("button");
+      el.id = "node-" + id;
+      el.className = "node " + category;
+      el.style.left = positions[id][0] + "px";
+      el.style.top = positions[id][1] + "px";
+      el.innerHTML = "<strong>" + label + "</strong><small>" + type + "</small>";
+      el.addEventListener("click", () => selectInstance(id));
+      nodeRoot.appendChild(el);
     });
+
+    const overviewRows = document.getElementById("overviewRows");
+    steps.forEach((s,index) => {
+      const tr = document.createElement("tr");
+      const conceptSet = [...new Set(s.nodes.map(id => types[id]).filter(Boolean))];
+      const relationSet = [...new Set(s.edges.map(edge => edge[2]).filter(Boolean))];
+      tr.innerHTML =
+        "<td>" + (index+1) + "</td>" +
+        "<td>" + s.table + "</td>" +
+        "<td>" + (conceptSet.join("; ") || "Nenhum novo conceito") + "</td>" +
+        "<td>" + (relationSet.join("; ") || "Nenhuma relação nova") + "</td>";
+      overviewRows.appendChild(tr);
+    });
+
+    function relationCardinality(id) {
+      const cards = {
+        Secret:"SecretOwner [1]; ObjectAtRisk [1..*]; SecretHolder [1..*]; CollectiveOfNescients [1]; Commitment [1]",
+        SecretAccessAuthorization:"AuthorizationGrantor [1]; AuthorizedSecretAccessor [1]; hasConstraint [1..*]; meetsRequirement [1..*]; governedBy [1]",
+        Secretum:"É o conteúdo proposicional de exatamente um Secret por hasPropositionalContent [1]",
+        Nescient:"Integra coletivo por includesNescient [2..*]",
+        Revelation:"resultsIn [0..*] SecretHolder; causes [0..*] LossEvent"
+      };
+      return cards[types[id]] || "Cardinalidade específica indicada nas relações registradas pela ontologia.";
+    }
+
+    function selectInstance(id) {
+      selected = id;
+      document.querySelectorAll(".node").forEach(n => n.classList.toggle("selected", n.id === "node-" + id));
+      const stepIndex = steps.findIndex(s => s.nodes.includes(id));
+      const participated = [];
+      steps[current].edges.forEach(([a,b,label]) => { if (a === id || b === id) participated.push(label + ": " + (a === id ? b : a)); });
+      document.getElementById("inspector").innerHTML =
+        "<h3>Ontology Inspector</h3><dl>" +
+        "<dt>Identificador</dt><dd>" + id + "</dd>" +
+        "<dt>Tipo ontológico</dt><dd>" + types[id] + "</dd>" +
+        "<dt>Categoria visual</dt><dd>" + categories[id] + "</dd>" +
+        "<dt>Introduzido na etapa</dt><dd>" + (stepIndex >= 0 ? stepIndex + 1 : "Visão do projeto") + "</dd>" +
+        "<dt>Relações relevantes</dt><dd>" + (participated.length ? participated.join("<br>") : "Nenhuma relação ativa nesta etapa") + "</dd>" +
+        "<dt>Cardinalidade relevante</dt><dd>" + relationCardinality(id) + "</dd></dl>";
+    }
+
+    function drawEdges(edges) {
+      const svg = document.getElementById("edges");
+      svg.innerHTML = "";
+      const canvasRect = document.getElementById("canvas").getBoundingClientRect();
+      edges.forEach(([a,b,label]) => {
+        const na = document.getElementById("node-" + a);
+        const nb = document.getElementById("node-" + b);
+        if (!na || !nb) return;
+        const ax = positions[a][0] + na.offsetWidth/2;
+        const ay = positions[a][1] + na.offsetHeight/2;
+        const bx = positions[b][0] + nb.offsetWidth/2;
+        const by = positions[b][1] + nb.offsetHeight/2;
+        const midX = (ax + bx) / 2;
+        const midY = (ay + by) / 2;
+        const path = document.createElementNS("http://www.w3.org/2000/svg","path");
+        path.setAttribute("d","M "+ax+" "+ay+" C "+midX+" "+ay+" "+midX+" "+by+" "+bx+" "+by);
+        path.setAttribute("class","edge active");
+        svg.appendChild(path);
+        const text = document.createElementNS("http://www.w3.org/2000/svg","text");
+        text.setAttribute("x",midX);
+        text.setAttribute("y",midY - 6);
+        text.setAttribute("class","edge-label active");
+        text.setAttribute("text-anchor","middle");
+        text.textContent = label;
+        svg.appendChild(text);
+      });
+    }
+
+    function renderOntologyView() {
+      document.getElementById("ontologyView").innerHTML =
+        "<h2>Ontologia SECRET · conceitos definidos</h2><div class=\"ontology-grid\">" +
+        ["Agent","Secretum","Secret","SecretOwner","ObjectAtRisk","SecretHolder","Nescient","CollectiveOfNescients","Commitment","SecretKeepingCommitment","SecretKeepingClaim","SocialTrust","WeakTrust","StrongTrust","SecretKeepingAgreement","SecretAccessAuthorization","AuthorizationGrantor","AuthorizedSecretAccessor","AuthorizationRequirement","AuthorizationConstraint","AccessControlPolicy","Vulnerability","RevelationDisposition","RevelationTrigger","Revelation","LossEvent","Goal","OwnerConsequentialBelief","SecretKeepingIntention"].map(c =>
+          "<div class=\"concept-card\"><strong>"+c+"</strong><br>conceito da ontologia</div>").join("") +
+        "</div>";
+    }
+
+    function renderComplianceView() {
+      document.getElementById("complianceView").innerHTML =
+        "<h2>Compliance View · rule patterns documentais</h2>" +
+        "<div class=\"rule pass\"><strong>Autorização individual</strong><br>Existência, Grantor, Accessor e vínculo com o Secret são verificáveis.</div>" +
+        "<div class=\"rule pass\"><strong>Requisitos e restrições</strong><br>AuthorizationRequirement, AuthorizationConstraint e AccessControlPolicy devem ser associados à autorização.</div>" +
+        "<div class=\"rule unknown\"><strong>Evidência documental</strong><br>Uma decisão só é Atendida ou Não atendida quando existe evidência correspondente.</div>" +
+        "<div class=\"rule fail\"><strong>Transferência</strong><br>A autorização de Maria não pode ser transferida a Pedro ou ao pesquisador X.</div>" +
+        "<div class=\"rule unknown\"><strong>Controle efetivo</strong><br>Inconclusivo para execução: o modelo não verifica credenciais, ambiente ou auditoria em funcionamento.</div>";
+    }
 
     function render() {
-      const step = steps[current];
-      stepNumber.textContent = `Etapa ${current + 1} de ${steps.length}`;
-      storyText.textContent = step.text;
-      ontologyLink.innerHTML = step.ontology;
-      document.querySelectorAll(".node").forEach(node =>
-        node.classList.toggle("active", step.nodes.includes(node.id))
-      );
-      document.querySelectorAll(".edge, .edge-label").forEach(edge =>
-        edge.classList.remove("active")
-      );
-      step.edges.forEach(id => {
-        document.getElementById(id)?.classList.add("active");
-        document.getElementById(id.replace("e-", "l-"))?.classList.add("active");
+      const s = steps[current];
+      document.getElementById("actText").textContent = s.act;
+      document.getElementById("storyTitle").textContent = (current+1) + ". " + s.title;
+      document.getElementById("storyText").textContent = s.text;
+      document.getElementById("ontologyNote").innerHTML = s.note;
+      document.getElementById("gapText").hidden = !s.gap;
+      document.getElementById("gapText").textContent = s.gap || "";
+      document.getElementById("progressText").textContent = (current+1)+" / "+steps.length;
+      document.getElementById("progressFill").style.width = (((current+1)/steps.length)*100)+"%";
+      document.getElementById("prevBtn").disabled = current === 0;
+      document.getElementById("nextBtn").disabled = current === steps.length-1;
+      const visible = new Set();
+      const newlyVisible = s.nodes.filter(id => !previousNodes.includes(id));
+      steps.slice(0, current + 1).forEach(step => step.nodes.forEach(id => visible.add(id)));
+      document.querySelectorAll(".node").forEach(el => {
+        const id = el.id.replace("node-","");
+        el.classList.toggle("visible", visible.has(id));
+        el.classList.toggle("new", newlyVisible.includes(id));
       });
-      [...progress.children].forEach((segment, index) =>
-        segment.classList.toggle("active", index <= current)
-      );
-      prev.disabled = current === 0;
-      next.disabled = current === steps.length - 1;
+      previousNodes = [...new Set([...previousNodes, ...s.nodes])];
+      drawEdges(s.edges);
+      if (selected) {
+        const el = document.getElementById("node-"+selected);
+        if (!el || !visible.has(selected)) {
+          selected = null;
+          document.getElementById("inspector").innerHTML = "<h3>Ontology Inspector</h3><div class=\"inspector-empty\">Selecione um token visível para ver seus detalhes.</div>";
+        }
+      }
     }
 
-    function stop() {
+    function stopPlayback() {
       clearInterval(timer);
       timer = null;
-      play.textContent = "Reproduzir";
+      document.getElementById("playBtn").textContent = "Reproduzir";
     }
 
-    prev.addEventListener("click", () => {
-      if (timer) stop();
-      if (current > 0) current -= 1;
-      render();
-    });
-    next.addEventListener("click", () => {
-      if (timer) stop();
-      if (current < steps.length - 1) current += 1;
-      render();
-    });
-    play.addEventListener("click", () => {
-      if (timer) {
-        stop();
-        return;
-      }
-      current = 0;
-      render();
-      play.textContent = "Parar";
-      timer = setInterval(() => {
-        if (current < steps.length - 1) {
-          current += 1;
-          render();
-        } else {
-          stop();
-        }
-      }, 2400);
-    });
+    function setMode(nextMode) {
+      mode = nextMode;
+      document.querySelectorAll(".mode").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+      document.querySelectorAll(".panel-view").forEach(p => p.classList.remove("active"));
+      document.getElementById("graphSvg").style.display = mode === "story" || mode === "instance" ? "block" : "none";
+      document.getElementById("nodes").style.display = mode === "story" || mode === "instance" ? "block" : "none";
+      if (mode === "ontology") document.getElementById("ontologyView").classList.add("active");
+      if (mode === "compliance") document.getElementById("complianceView").classList.add("active");
+    }
 
+    document.getElementById("prevBtn").addEventListener("click", () => { stopPlayback(); if(current>0){ current--; render(); }});
+    document.getElementById("nextBtn").addEventListener("click", () => { stopPlayback(); if(current<steps.length-1){ current++; render(); }});
+    document.getElementById("restartBtn").addEventListener("click", () => { stopPlayback(); current=0; previousNodes=[]; render(); });
+    document.getElementById("playBtn").addEventListener("click", () => {
+      if(timer){ stopPlayback(); return; }
+      current = 0; previousNodes=[]; render();
+      document.getElementById("playBtn").textContent = "Pausar";
+      timer = setInterval(() => {
+        if(current < steps.length-1){ current++; render(); } else { stopPlayback(); }
+      }, 2600);
+    });
+    document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+    document.getElementById("overviewBtn").addEventListener("click", () => document.getElementById("overview").classList.add("open"));
+    document.getElementById("closeOverview").addEventListener("click", () => document.getElementById("overview").classList.remove("open"));
+    document.getElementById("overview").addEventListener("click", e => { if(e.target.id === "overview") e.currentTarget.classList.remove("open"); });
+
+    renderOntologyView();
+    renderComplianceView();
     render();
   </script>
 </body>
